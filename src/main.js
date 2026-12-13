@@ -1,11 +1,13 @@
 import { loadTasks, saveTasks, loadTheme, saveTheme } from './modules/state.js';
 import { addTask, toggleTask, deleteTask, editTask, filterTasks, calculateStats, getUpcomingTasks } from './modules/logic.js';
-import { renderSidebar, renderHeader, renderStats, renderTaskList, renderUpcoming, renderModal } from './components/ui.js';
+import { renderSidebar, renderHeader, renderStats, renderTaskList, renderUpcoming, renderWeekView, renderModal } from './components/ui.js';
 
 const root = document.getElementById('app');
 let tasks = loadTasks();
 let currentFilter = 'Overview';
 let currentTheme = loadTheme();
+let currentView = 'list';
+let weekOffset = 0;
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme);
@@ -50,6 +52,16 @@ const handleFilter = (filter) => {
   render();
 };
 
+const handleViewChange = (view) => {
+  currentView = view;
+  render();
+};
+
+const handleWeekChange = (offset) => {
+  weekOffset = offset;
+  render();
+};
+
 const render = () => {
   root.innerHTML = '';
   const dashboard = document.createElement('div');
@@ -61,7 +73,7 @@ const render = () => {
 
   const openTaskModal = (task) => document.body.appendChild(renderModal(handleAddOrEdit, task));
   const openNewTaskModal = () => openTaskModal();
-  const header = renderHeader(currentFilter, openNewTaskModal);
+  const header = renderHeader(currentFilter, currentView, handleViewChange, openNewTaskModal);
   const stats = renderStats(calculateStats(tasks));
 
   const filtered = filterTasks(tasks, {
@@ -71,20 +83,29 @@ const render = () => {
             currentFilter === 'Upcoming' ? 'Upcoming' : 'All'
   });
 
-  const list = renderTaskList(filtered, handleToggle, handleDelete, openTaskModal, openNewTaskModal);
-  const upcoming = renderUpcoming(
-    getUpcomingTasks(tasks),
-    openTaskModal,
-    openNewTaskModal,
-    () => handleFilter('Upcoming')
-  );
-  const content = document.createElement('div');
-  content.className = 'dashboard-content';
-  content.append(list, upcoming);
-
   main.appendChild(header);
   main.appendChild(stats);
-  main.appendChild(content);
+  if (currentView === 'week') {
+    main.appendChild(renderWeekView(
+      filtered,
+      weekOffset,
+      openTaskModal,
+      dueDate => openTaskModal({ dueDate }),
+      handleWeekChange
+    ));
+  } else {
+    const list = renderTaskList(filtered, handleToggle, handleDelete, openTaskModal, openNewTaskModal);
+    const upcoming = renderUpcoming(
+      getUpcomingTasks(tasks),
+      openTaskModal,
+      openNewTaskModal,
+      () => handleFilter('Upcoming')
+    );
+    const content = document.createElement('div');
+    content.className = 'dashboard-content';
+    content.append(list, upcoming);
+    main.appendChild(content);
+  }
 
   dashboard.appendChild(sidebar);
   dashboard.appendChild(main);

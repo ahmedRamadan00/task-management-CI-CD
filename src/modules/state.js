@@ -15,7 +15,7 @@ export function saveTasks(tasks) {
 }
 
 export function loadTheme() {
-  return localStorage.getItem(THEME_KEY) || 'light';
+  return localStorage.getItem(THEME_KEY) || 'dark';
 }
 
 export function saveTheme(theme) {

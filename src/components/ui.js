@@ -1,3 +1,5 @@
+import { getWeekDates } from '../modules/logic.js';
+
 export const renderSidebar = (activeFilter, onFilter, currentTheme, onToggleTheme) => {
   const filters = ['Overview', 'My Tasks', 'Completed', 'Upcoming', 'Overdue'];
   const themeToggleLabel = currentTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
@@ -32,7 +34,7 @@ export const renderSidebar = (activeFilter, onFilter, currentTheme, onToggleThem
   return aside;
 };
 
-export const renderHeader = (activeFilter, onAdd) => {
+export const renderHeader = (activeFilter, currentView, onViewChange, onAdd) => {
   const header = document.createElement('header');
   header.className = 'header';
   header.innerHTML = `
@@ -47,12 +49,35 @@ export const renderHeader = (activeFilter, onAdd) => {
     day: 'numeric'
   }).format(new Date());
   header.querySelector('h1').textContent = activeFilter;
+
+  const actions = document.createElement('div');
+  actions.className = 'header-actions';
+  const viewToggle = document.createElement('div');
+  viewToggle.className = 'view-toggle';
+  viewToggle.setAttribute('role', 'group');
+  viewToggle.setAttribute('aria-label', 'Task view');
+
+  [
+    { value: 'list', label: 'List', icon: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>' },
+    { value: 'week', label: 'Week', icon: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2m4 0h2m-8 4h2"/>' }
+  ].forEach(({ value, label, icon }) => {
+    const button = document.createElement('button');
+    button.className = 'view-toggle-button';
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(currentView === value));
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${label}</span>`;
+    button.addEventListener('click', () => onViewChange(value));
+    viewToggle.appendChild(button);
+  });
+
+  actions.appendChild(viewToggle);
   const btn = document.createElement('button');
   btn.innerHTML = 'Add task <kbd>N</kbd>';
   btn.className = 'btn-primary';
   btn.setAttribute('aria-label', 'Add task (keyboard shortcut N)');
   btn.addEventListener('click', onAdd);
-  header.appendChild(btn);
+  actions.appendChild(btn);
+  header.appendChild(actions);
   return header;
 };
 
@@ -127,12 +152,30 @@ export const renderModal = (onSave, task = {}) => {
 export const renderStats = (stats) => {
   const div = document.createElement('div');
   div.className = 'stats';
-  div.innerHTML = `
-    <div class="stat-card"><h3>Total</h3><p>${stats.total}</p></div>
-    <div class="stat-card"><h3>Pending</h3><p>${stats.pending}</p></div>
-    <div class="stat-card"><h3>Completed</h3><p>${stats.completed}</p></div>
-    <div class="stat-card"><h3>Overdue</h3><p>${stats.overdue}</p></div>
-  `;
+  const completionPercentage = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
+  const statCards = [
+    { key: 'total', label: 'Total', value: stats.total, icon: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>' },
+    { key: 'pending', label: 'Pending', value: stats.pending, icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+    { key: 'completed', label: 'Completed', value: stats.completed, icon: '<path d="m5 12 4 4L19 6"/>' },
+    { key: 'overdue', label: 'Overdue', value: stats.overdue, icon: '<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/>' }
+  ];
+
+  div.innerHTML = statCards.map(({ key, label, value, icon }) => `
+    <div class="stat-card stat-card-${key}">
+      <div class="stat-card-heading">
+        <h3>${label}</h3>
+        <span class="stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">${icon}</svg>
+        </span>
+      </div>
+      <p>${value}</p>
+      ${key === 'completed' ? `
+        <div class="stat-progress" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${completionPercentage}">
+          <span style="width: ${completionPercentage}%"></span>
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
   return div;
 };
 
@@ -266,6 +309,121 @@ export const renderUpcoming = (tasks, onEdit, onAdd, onViewAll) => {
     viewAll.addEventListener('click', onViewAll);
     section.appendChild(viewAll);
   }
+
+  return section;
+};
+
+const toDateKey = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+export const renderWeekView = (tasks, weekOffset, onEdit, onAdd, onWeekChange) => {
+  const dates = getWeekDates(new Date(), weekOffset);
+  const todayKey = toDateKey(new Date());
+  const dateLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+  const rangeLabel = `${dateLabel.format(dates[0])} – ${new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  }).format(dates[6])}`;
+  const section = document.createElement('section');
+  section.className = 'week-view';
+  section.setAttribute('aria-labelledby', 'week-view-heading');
+  section.innerHTML = `
+    <div class="week-view-toolbar">
+      <div>
+        <p class="upcoming-kicker">WEEKLY PLANNER</p>
+        <h2 id="week-view-heading"></h2>
+        <p class="week-view-range"></p>
+      </div>
+      <div class="week-navigation" aria-label="Week navigation">
+        <button class="week-nav-button previous-week" type="button" aria-label="Previous week">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="week-nav-today" type="button">Today</button>
+        <button class="week-nav-button next-week" type="button" aria-label="Next week">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <ol class="week-grid" aria-label="Tasks by day this week"></ol>
+    <p class="week-view-note">Tasks outside this week or without a due date are available in List view.</p>
+  `;
+  section.querySelector('#week-view-heading').textContent =
+    weekOffset === 0 ? 'This week' : 'Week planner';
+  section.querySelector('.week-view-range').textContent = rangeLabel;
+  section.querySelector('.previous-week').addEventListener('click', () => onWeekChange(weekOffset - 1));
+  section.querySelector('.next-week').addEventListener('click', () => onWeekChange(weekOffset + 1));
+  section.querySelector('.week-nav-today').addEventListener('click', () => onWeekChange(0));
+
+  const grid = section.querySelector('.week-grid');
+  dates.forEach(date => {
+    const dateKey = toDateKey(date);
+    const dayTasks = tasks.filter(task => task.dueDate === dateKey);
+    const day = document.createElement('li');
+    day.className = `week-day${dateKey === todayKey ? ' is-today' : ''}`;
+    if (dateKey === todayKey) day.setAttribute('aria-current', 'date');
+
+    const heading = document.createElement('div');
+    heading.className = 'week-day-heading';
+    const dayName = document.createElement('span');
+    dayName.className = 'week-day-name';
+    dayName.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(date);
+    const dayNumber = document.createElement('span');
+    dayNumber.className = 'week-day-number';
+    dayNumber.textContent = String(date.getDate());
+    const dayCount = document.createElement('span');
+    dayCount.className = 'week-day-count';
+    dayCount.textContent = String(dayTasks.length);
+    dayCount.setAttribute('aria-label', `${dayTasks.length} ${dayTasks.length === 1 ? 'task' : 'tasks'}`);
+    heading.append(dayName, dayNumber, dayCount);
+
+    const taskList = document.createElement('ul');
+    taskList.className = 'week-day-tasks';
+    if (dayTasks.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'week-day-empty';
+      empty.textContent = 'Clear';
+      taskList.appendChild(empty);
+    }
+
+    dayTasks.forEach(task => {
+      const item = document.createElement('li');
+      const taskButton = document.createElement('button');
+      taskButton.className = 'week-task';
+      taskButton.type = 'button';
+      taskButton.setAttribute('aria-label', `Edit task: ${task.text}`);
+      const title = document.createElement('span');
+      title.className = 'week-task-title';
+      title.textContent = task.text;
+      const priorityName = task.priority || 'Medium';
+      taskButton.classList.add(`priority-${priorityName.toLowerCase()}`);
+      const priority = document.createElement('span');
+      priority.className = `badge badge-${priorityName.toLowerCase()}`;
+      priority.textContent = priorityName;
+      taskButton.append(title, priority);
+      taskButton.addEventListener('click', () => onEdit(task));
+      item.appendChild(taskButton);
+      taskList.appendChild(item);
+    });
+
+    const addButton = document.createElement('button');
+    addButton.className = 'week-add-task';
+    addButton.type = 'button';
+    addButton.innerHTML = '<span aria-hidden="true">+</span><span>Add task</span>';
+    addButton.setAttribute('aria-label', `Add task for ${new Intl.DateTimeFormat(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    }).format(date)}`);
+    addButton.addEventListener('click', () => onAdd(dateKey));
+
+    day.append(heading, taskList, addButton);
+    grid.appendChild(day);
+  });
 
   return section;
 };

@@ -50,6 +50,18 @@ export const getUpcomingTasks = (tasks) => {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 };
 
+export const getWeekDates = (referenceDate = new Date(), weekOffset = 0) => {
+  const monday = new Date(referenceDate);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + weekOffset * 7);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    return date;
+  });
+};
+
 export const calculateStats = (tasks) => {
   const now = new Date().toISOString().split('T')[0];
   return {

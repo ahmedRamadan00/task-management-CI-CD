@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { addTask, toggleTask, deleteTask, calculateStats, getUpcomingTasks } from '../src/modules/logic.js';
-import { loadTasks, saveTasks } from '../src/modules/state.js';
+import { addTask, toggleTask, deleteTask, calculateStats, getUpcomingTasks, getWeekDates } from '../src/modules/logic.js';
+import { loadTasks, saveTasks, loadTheme } from '../src/modules/state.js';
 
 describe('Functional Dashboard Tests', () => {
   let tasks = [];
@@ -53,6 +53,18 @@ describe('Functional Dashboard Tests', () => {
     expect(getUpcomingTasks(tasks).map(task => task.id)).toEqual(['today', 'later']);
   });
 
+  it('builds a Monday-to-Sunday week and moves it by offset', () => {
+    const referenceDate = new Date(2026, 11, 13, 12);
+    const thisWeek = getWeekDates(referenceDate);
+    const nextWeek = getWeekDates(referenceDate, 1);
+
+    expect(thisWeek).toHaveLength(7);
+    expect(thisWeek[0].getDay()).toBe(1);
+    expect(thisWeek[0].getDate()).toBe(7);
+    expect(thisWeek[6].getDay()).toBe(0);
+    expect(nextWeek[0].getDate()).toBe(14);
+  });
+
   it('deletes a task successfully', () => {
     const updated = deleteTask(tasks, '1');
     expect(updated.length).toBe(1);
@@ -64,6 +76,10 @@ describe('Functional Dashboard Tests', () => {
     const loaded = loadTasks();
     expect(loaded.length).toBe(2);
     expect(loaded[0].text).toBe('Task 1');
+  });
+
+  it('defaults to dark mode when no theme preference is saved', () => {
+    expect(loadTheme()).toBe('dark');
   });
 
   it('filters completed tasks correctly', () => {
