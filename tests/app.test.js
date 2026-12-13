@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { addTask, toggleTask, deleteTask, calculateStats } from '../src/modules/logic.js';
+import { addTask, toggleTask, deleteTask, calculateStats, getUpcomingTasks } from '../src/modules/logic.js';
 import { loadTasks, saveTasks } from '../src/modules/state.js';
 
 describe('Functional Dashboard Tests', () => {
@@ -32,6 +32,25 @@ describe('Functional Dashboard Tests', () => {
     expect(stats.completed).toBe(1);
     expect(stats.pending).toBe(2);
     expect(stats.overdue).toBe(1);
+  });
+
+  it('lists unfinished tasks due in the next seven days in date order', () => {
+    const dateOffset = (days) => {
+      const date = new Date();
+      date.setUTCHours(0, 0, 0, 0);
+      date.setUTCDate(date.getUTCDate() + days);
+      return date.toISOString().split('T')[0];
+    };
+    const tasks = [
+      { id: 'later', done: false, dueDate: dateOffset(5) },
+      { id: 'today', done: false, dueDate: dateOffset(0) },
+      { id: 'overdue', done: false, dueDate: dateOffset(-1) },
+      { id: 'completed', done: true, dueDate: dateOffset(2) },
+      { id: 'next-week', done: false, dueDate: dateOffset(7) },
+      { id: 'no-date', done: false, dueDate: '' }
+    ];
+
+    expect(getUpcomingTasks(tasks).map(task => task.id)).toEqual(['today', 'later']);
   });
 
   it('deletes a task successfully', () => {

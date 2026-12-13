@@ -1,6 +1,6 @@
 import { loadTasks, saveTasks, loadTheme, saveTheme } from './modules/state.js';
-import { addTask, toggleTask, deleteTask, editTask, filterTasks, calculateStats } from './modules/logic.js';
-import { renderSidebar, renderHeader, renderStats, renderTaskList, renderModal } from './components/ui.js';
+import { addTask, toggleTask, deleteTask, editTask, filterTasks, calculateStats, getUpcomingTasks } from './modules/logic.js';
+import { renderSidebar, renderHeader, renderStats, renderTaskList, renderUpcoming, renderModal } from './components/ui.js';
 
 const root = document.getElementById('app');
 let tasks = loadTasks();
@@ -72,10 +72,19 @@ const render = () => {
   });
 
   const list = renderTaskList(filtered, handleToggle, handleDelete, openTaskModal, openNewTaskModal);
+  const upcoming = renderUpcoming(
+    getUpcomingTasks(tasks),
+    openTaskModal,
+    openNewTaskModal,
+    () => handleFilter('Upcoming')
+  );
+  const content = document.createElement('div');
+  content.className = 'dashboard-content';
+  content.append(list, upcoming);
 
   main.appendChild(header);
   main.appendChild(stats);
-  main.appendChild(list);
+  main.appendChild(content);
 
   dashboard.appendChild(sidebar);
   dashboard.appendChild(main);

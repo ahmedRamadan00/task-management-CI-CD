@@ -39,6 +39,17 @@ export const filterTasks = (tasks, filters) => {
   return filtered;
 };
 
+export const getUpcomingTasks = (tasks) => {
+  const today = new Date().toISOString().split('T')[0];
+  const weekEnd = new Date(`${today}T00:00:00.000Z`);
+  weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
+  const lastDay = weekEnd.toISOString().split('T')[0];
+
+  return tasks
+    .filter(task => !task.done && task.dueDate && task.dueDate >= today && task.dueDate <= lastDay)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+};
+
 export const calculateStats = (tasks) => {
   const now = new Date().toISOString().split('T')[0];
   return {

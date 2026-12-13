@@ -177,3 +177,95 @@ export const renderTaskList = (tasks, onToggle, onDelete, onEdit, onAdd) => {
   });
   return ul;
 };
+
+const formatUpcomingDate = (dateValue) => {
+  const date = new Date(`${dateValue}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return dateValue;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysUntil = Math.round((date.getTime() - today.getTime()) / 86400000);
+  if (daysUntil === 0) return 'Today';
+  if (daysUntil === 1) return 'Tomorrow';
+
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric'
+  }).format(date);
+};
+
+export const renderUpcoming = (tasks, onEdit, onAdd, onViewAll) => {
+  const section = document.createElement('section');
+  section.className = 'upcoming-panel';
+  section.setAttribute('aria-labelledby', 'upcoming-heading');
+  section.innerHTML = `
+    <div class="upcoming-heading">
+      <div>
+        <p class="upcoming-kicker">PLAN AHEAD</p>
+        <h2 id="upcoming-heading">Upcoming this week</h2>
+        <p class="upcoming-summary"></p>
+      </div>
+      <span class="upcoming-count" aria-hidden="true">${tasks.length}</span>
+    </div>
+  `;
+  section.querySelector('.upcoming-summary').textContent =
+    `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'} due`;
+
+  if (tasks.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'upcoming-empty';
+    empty.innerHTML = `
+      <p>Nothing due in the next seven days.</p>
+      <button class="btn-secondary" type="button">Plan a task</button>
+    `;
+    empty.querySelector('button').addEventListener('click', onAdd);
+    section.appendChild(empty);
+    return section;
+  }
+
+  const list = document.createElement('ul');
+  list.className = 'upcoming-list';
+  list.setAttribute('aria-label', 'Tasks due in the next seven days');
+
+  tasks.slice(0, 4).forEach(task => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.className = 'upcoming-task';
+    button.type = 'button';
+    button.setAttribute('aria-label', `Edit task: ${task.text}`);
+
+    const details = document.createElement('span');
+    details.className = 'upcoming-task-details';
+    const dueDate = document.createElement('span');
+    dueDate.className = 'upcoming-task-date';
+    dueDate.textContent = formatUpcomingDate(task.dueDate);
+    const title = document.createElement('span');
+    title.className = 'upcoming-task-title';
+    title.textContent = task.text;
+    details.append(dueDate, title);
+
+    const priority = document.createElement('span');
+    const priorityName = task.priority || 'Medium';
+    priority.className = `badge badge-${priorityName.toLowerCase()}`;
+    priority.textContent = priorityName;
+
+    button.append(details, priority);
+    button.addEventListener('click', () => onEdit(task));
+    item.appendChild(button);
+    list.appendChild(item);
+  });
+
+  section.appendChild(list);
+
+  if (tasks.length > 4) {
+    const viewAll = document.createElement('button');
+    viewAll.className = 'btn-secondary upcoming-view-all';
+    viewAll.type = 'button';
+    viewAll.textContent = 'View all upcoming';
+    viewAll.addEventListener('click', onViewAll);
+    section.appendChild(viewAll);
+  }
+
+  return section;
+};
