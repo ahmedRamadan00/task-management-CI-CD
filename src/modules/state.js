@@ -1,4 +1,5 @@
 const KEY = 'task-board';
+const THEME_KEY = 'task-board-theme';
 
 export function loadTasks() {
   try {
@@ -11,4 +12,12 @@ export function loadTasks() {
 
 export function saveTasks(tasks) {
   localStorage.setItem(KEY, JSON.stringify(tasks));
+}
+
+export function loadTheme() {
+  return localStorage.getItem(THEME_KEY) || 'light';
+}
+
+export function saveTheme(theme) {
+  localStorage.setItem(THEME_KEY, theme);
 }

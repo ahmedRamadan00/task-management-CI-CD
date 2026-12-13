@@ -1,4 +1,4 @@
-import { loadTasks, saveTasks } from './modules/state.js';
+import { loadTasks, saveTasks, loadTheme, saveTheme } from './modules/state.js';
 import { addTask, toggleTask, deleteTask, editTask, filterTasks, calculateStats } from './modules/logic.js';
 import { renderSidebar, renderHeader, renderStats, renderTaskList, renderModal } from './components/ui.js';
 import './styles.css';
@@ -6,9 +6,20 @@ import './styles.css';
 const root = document.getElementById('app');
 let tasks = loadTasks();
 let currentFilter = 'Overview';
+let currentTheme = loadTheme();
+
+const applyTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme);
+  saveTheme(theme);
+  currentTheme = theme;
+  render();
+};
+
+const handleToggleTheme = () => {
+  applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+};
 
 const handleAddOrEdit = (taskData, id) => {
-  let updated;
   if (id) {
     tasks = editTask(tasks, id, taskData);
   } else {
@@ -45,7 +56,7 @@ const render = () => {
   const dashboard = document.createElement('div');
   dashboard.className = 'dashboard';
 
-  const sidebar = renderSidebar(currentFilter, handleFilter);
+  const sidebar = renderSidebar(currentFilter, handleFilter, currentTheme, handleToggleTheme);
   const main = document.createElement('main');
   main.className = 'main-content';
 
@@ -79,4 +90,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Initialize theme
+applyTheme(currentTheme);
 render();

@@ -1,8 +1,21 @@
-export const renderSidebar = (activeFilter, onFilter) => {
+export const renderSidebar = (activeFilter, onFilter, currentTheme, onToggleTheme) => {
   const filters = ['Overview', 'My Tasks', 'Completed', 'Upcoming', 'Overdue'];
   const aside = document.createElement('aside');
   aside.className = 'sidebar';
-  aside.innerHTML = `<div class="logo">TaskBoard</div><nav></nav>`;
+  aside.innerHTML = `
+    <div class="logo">TaskBoard</div>
+    <nav></nav>
+    <div class="sidebar-footer">
+      <div class="squish-switch-root">
+        <span class="squish-switch-label">${currentTheme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+        <button class="squish-switch" id="theme-toggle-btn" aria-checked="${currentTheme === 'dark'}">
+          <span class="squish-switch__track"></span>
+          <span class="squish-switch__thumb"></span>
+        </button>
+      </div>
+    </div>
+  `;
+
   const nav = aside.querySelector('nav');
   filters.forEach(f => {
     const a = document.createElement('a');
@@ -12,6 +25,9 @@ export const renderSidebar = (activeFilter, onFilter) => {
     a.addEventListener('click', (e) => { e.preventDefault(); onFilter(f); });
     nav.appendChild(a);
   });
+
+  aside.querySelector('#theme-toggle-btn').addEventListener('click', onToggleTheme);
+
   return aside;
 };
 
@@ -40,15 +56,21 @@ export const renderModal = (onSave, task = {}) => {
         <input type="text" id="task-title" placeholder="What needs doing?" value="${task.text || ''}" required>
         <label for="task-desc">Description</label>
         <textarea id="task-desc" placeholder="Add more details...">${task.description || ''}</textarea>
-        <label for="task-date">Due Date</label>
-        <input type="date" id="task-date" value="${task.dueDate || ''}">
-        <label for="task-priority">Priority</label>
-        <select id="task-priority">
-          <option value="Low" ${task.priority === 'Low' ? 'selected' : ''}>Low</option>
-          <option value="Medium" ${task.priority === 'Medium' || !task.priority ? 'selected' : ''}>Medium</option>
-          <option value="High" ${task.priority === 'High' ? 'selected' : ''}>High</option>
-          <option value="Urgent" ${task.priority === 'Urgent' ? 'selected' : ''}>Urgent</option>
-        </select>
+        <div class="field-group">
+          <div>
+            <label for="task-date">Due Date</label>
+            <input type="date" id="task-date" value="${task.dueDate || ''}">
+          </div>
+          <div>
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="Low" ${task.priority === 'Low' ? 'selected' : ''}>Low</option>
+              <option value="Medium" ${task.priority === 'Medium' || !task.priority ? 'selected' : ''}>Medium</option>
+              <option value="High" ${task.priority === 'High' ? 'selected' : ''}>High</option>
+              <option value="Urgent" ${task.priority === 'Urgent' ? 'selected' : ''}>Urgent</option>
+            </select>
+          </div>
+        </div>
       </div>
       <div class="actions">
         <button id="cancel-task" class="btn-secondary">Cancel</button>
@@ -96,7 +118,7 @@ export const renderStats = (stats) => {
     <div class="stat-card"><h3>Total</h3><p>${stats.total}</p></div>
     <div class="stat-card"><h3>Pending</h3><p>${stats.pending}</p></div>
     <div class="stat-card"><h3>Completed</h3><p>${stats.completed}</p></div>
-    <div class="stat-card overdue"><h3>Overdue</h3><p>${stats.overdue}</p></div>
+    <div class="stat-card"><h3>Overdue</h3><p>${stats.overdue}</p></div>
   `;
   return div;
 };
@@ -110,12 +132,15 @@ export const renderTaskList = (tasks, onToggle, onDelete, onEdit) => {
   }
   tasks.forEach(t => {
     const li = document.createElement('li');
-    li.className = `task-card ${t.done ? 'done' : ''} ${t.priority === 'Urgent' ? 'urgent' : ''}`;
+    li.className = `task-card priority-${(t.priority || 'medium').toLowerCase()} ${t.done ? 'done' : ''}`;
     li.innerHTML = `
       <input type="checkbox" ${t.done ? 'checked' : ''}>
       <div class="task-info">
-        <span>${t.text}</span>
-        <small>${t.dueDate || 'No date'}</small>
+        <span class="task-text">${t.text}</span>
+        <div class="task-meta">
+          <small>${t.dueDate || 'No date'}</small>
+          <span class="badge badge-${(t.priority || 'medium').toLowerCase()}">${t.priority || 'Medium'}</span>
+        </div>
       </div>
       <button class="btn-secondary edit-btn">Edit</button>
       <button class="btn-danger">Delete</button>
