@@ -12,6 +12,9 @@ export const renderSidebar = (activeFilter, onFilter, currentTheme, onToggleThem
     <div class="logo">TaskBoard</div>
     <nav></nav>
     <div class="sidebar-footer">
+      <a class="github-link" href="https://github.com/ahmedRamadan00/task-management-CI-CD" target="_blank" rel="noopener noreferrer" aria-label="View repository on GitHub" title="View repository on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.74.5 12.22c0 5.18 3.34 9.58 7.97 11.13.58.11.79-.25.79-.56v-2.17c-3.24.72-3.92-1.42-3.92-1.42-.53-1.38-1.3-1.75-1.3-1.75-1.06-.74.08-.72.08-.72 1.17.08 1.79 1.23 1.79 1.23 1.04 1.82 2.73 1.3 3.4.99.11-.77.41-1.3.74-1.6-2.59-.3-5.31-1.33-5.31-5.93 0-1.31.46-2.38 1.22-3.22-.12-.3-.53-1.52.12-3.17 0 0 1-.32 3.3 1.23.96-.27 1.98-.4 3-.41 1.02 0 2.05.14 3.01.41 2.29-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.76.84 1.22 1.91 1.22 3.22 0 4.61-2.73 5.63-5.33 5.92.42.37.79 1.1.79 2.23v3.3c0 .31.21.67.8.56 4.62-1.55 7.96-5.95 7.96-11.13C23.5 5.74 18.35.5 12 .5Z"/></svg>
+      </a>
       <button class="theme-toggle" id="theme-toggle-btn" type="button" aria-label="${themeToggleLabel}" title="${themeToggleLabel}" aria-pressed="${currentTheme === 'dark'}">
         ${themeToggleIcon}
       </button>

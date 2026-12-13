@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { addTask, toggleTask, deleteTask, calculateStats, getUpcomingTasks, getWeekDates } from '../src/modules/logic.js';
 import { loadTasks, saveTasks, loadTheme } from '../src/modules/state.js';
+import { renderSidebar } from '../src/components/ui.js';
 
 describe('Functional Dashboard Tests', () => {
   let tasks = [];
@@ -80,6 +81,16 @@ describe('Functional Dashboard Tests', () => {
 
   it('defaults to dark mode when no theme preference is saved', () => {
     expect(loadTheme()).toBe('dark');
+  });
+
+  it('links to the project repository from the sidebar', () => {
+    const sidebar = renderSidebar('Overview', vi.fn(), 'dark', vi.fn());
+    const repositoryLink = sidebar.querySelector('.github-link');
+
+    expect(repositoryLink.href).toBe('https://github.com/ahmedRamadan00/task-management-CI-CD');
+    expect(repositoryLink.target).toBe('_blank');
+    expect(repositoryLink.rel).toBe('noopener noreferrer');
+    expect(repositoryLink.getAttribute('aria-label')).toBe('View repository on GitHub');
   });
 
   it('filters completed tasks correctly', () => {
