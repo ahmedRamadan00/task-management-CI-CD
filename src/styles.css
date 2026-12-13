@@ -1,10 +1,18 @@
 :root {
-  --color-ink: #1e293b;
-  --color-paper: #f8fafc;
+  --color-ink: #0f172a;
+  --color-paper: #fcf9f5; /* Warm cream background */
   --color-accent: #ea580c;
   --color-card: #ffffff;
   --color-border: #e2e8f0;
+  --color-muted: #64748b;
+  --color-muted-foreground: #475569;
   --font-family: 'Plus Jakarta Sans', sans-serif;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 body {
@@ -16,20 +24,29 @@ body {
 
 .dashboard {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 1fr;
   min-height: 100vh;
 }
 
+@media (min-width: 768px) {
+  .dashboard {
+    grid-template-columns: 260px 1fr;
+  }
+}
+
+/* Sidebar */
 .sidebar {
   border-right: 1px solid var(--color-border);
   padding: 2rem 1.5rem;
   background: var(--color-card);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
 .sidebar .logo {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  margin-bottom: 2rem;
   color: var(--color-ink);
 }
 
@@ -41,19 +58,25 @@ body {
 
 .sidebar nav a {
   text-decoration: none;
-  color: var(--color-ink);
+  color: var(--color-muted);
   padding: 0.75rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-weight: 500;
+  transition: all 0.2s;
 }
 
 .sidebar nav a:hover, .sidebar nav a.active {
-  background-color: #f1f5f9;
+  background-color: #fefce8;
   color: var(--color-accent);
 }
 
+/* Main Content */
 .main-content {
   padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .header {
@@ -63,21 +86,43 @@ body {
   margin-bottom: 2rem;
 }
 
+/* Statistics */
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
   margin-bottom: 2rem;
+}
+
+@media (min-width: 768px) {
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .stat-card {
   background: var(--color-card);
   border: 1px solid var(--color-border);
   padding: 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
+.stat-card h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-card p {
+  margin: 0.75rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+/* Task List */
 .task-list {
   list-style: none;
   padding: 0;
@@ -89,30 +134,45 @@ body {
 .task-card {
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  padding: 1.5rem;
-  border-radius: 12px;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   gap: 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow);
 }
 
-.task-card.done span {
-  text-decoration: line-through;
-  opacity: 0.6;
-}
-
-button {
+/* Buttons */
+.btn-primary {
   background: var(--color-accent);
-  color: white;
+  color: var(--color-ink);
   border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-weight: 600;
 }
 
-/* Modal styles */
+.btn-secondary {
+  background: var(--color-border);
+  color: var(--color-ink);
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.btn-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+/* Modal */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -127,23 +187,50 @@ button {
 }
 
 .modal {
-  width: 400px;
+  width: 90%;
+  max-width: 520px;
   background: var(--color-card);
   padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
-.modal input {
+.modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.modal .field {
+  margin-bottom: 1rem;
+}
+
+.modal .field-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.modal label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+}
+
+.modal input, .modal select, .modal textarea {
   width: 100%;
-  padding: 0.5rem;
-  margin: 1rem 0;
+  padding: 0.6rem;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  font-family: var(--font-family);
 }
 
 .modal .actions {
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
+  margin-top: 1.5rem;
 }

@@ -19,11 +19,19 @@ describe('Functional Dashboard Tests', () => {
     expect(result.tasks[2].text).toBe('New Modal Task');
   });
 
-  it('toggles task status and recalculates stats', () => {
-    const updated = toggleTask(tasks, '1');
-    const stats = calculateStats(updated);
-    expect(stats.completed).toBe(2);
-    expect(stats.pending).toBe(0);
+  it('calculates statistics accurately including overdue tasks', () => {
+    const today = new Date().toISOString().split('T')[0];
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const tasks = [
+      { id: '1', text: 'Task 1', done: false, dueDate: today },
+      { id: '2', text: 'Task 2', done: true, dueDate: yesterday }, // Completed, shouldn't be overdue
+      { id: '3', text: 'Task 3', done: false, dueDate: yesterday } // Incomplete, should be overdue
+    ];
+    const stats = calculateStats(tasks);
+    expect(stats.total).toBe(3);
+    expect(stats.completed).toBe(1);
+    expect(stats.pending).toBe(2);
+    expect(stats.overdue).toBe(1);
   });
 
   it('deletes a task successfully', () => {

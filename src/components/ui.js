@@ -1,5 +1,5 @@
 export const renderSidebar = (activeFilter, onFilter) => {
-  const filters = ['Overview', 'My Tasks', 'Completed'];
+  const filters = ['Overview', 'My Tasks', 'Completed', 'Upcoming', 'Overdue'];
   const aside = document.createElement('aside');
   aside.className = 'sidebar';
   aside.innerHTML = `<div class="logo">TaskBoard</div><nav></nav>`;
@@ -20,30 +20,72 @@ export const renderHeader = (onAdd) => {
   header.className = 'header';
   header.innerHTML = `<h1>Dashboard</h1>`;
   const btn = document.createElement('button');
-  btn.textContent = 'Add Task';
+  btn.textContent = 'Add Task (N)';
+  btn.className = 'btn-primary';
   btn.addEventListener('click', onAdd);
   header.appendChild(btn);
   return header;
 };
 
-export const renderModal = (onSave) => {
+export const renderModal = (onSave, task = {}) => {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `
     <div class="modal card">
-      <h2>Add Task</h2>
-      <input type="text" id="task-title" placeholder="What needs doing?" required>
+      <div class="modal-header">
+        <h2>${task.id ? 'Edit Task' : 'Create New Task'}</h2>
+      </div>
+      <div class="modal-body">
+        <label for="task-title">Title</label>
+        <input type="text" id="task-title" placeholder="What needs doing?" value="${task.text || ''}" required>
+        <label for="task-desc">Description</label>
+        <textarea id="task-desc" placeholder="Add more details...">${task.description || ''}</textarea>
+        <label for="task-date">Due Date</label>
+        <input type="date" id="task-date" value="${task.dueDate || ''}">
+        <label for="task-priority">Priority</label>
+        <select id="task-priority">
+          <option value="Low" ${task.priority === 'Low' ? 'selected' : ''}>Low</option>
+          <option value="Medium" ${task.priority === 'Medium' || !task.priority ? 'selected' : ''}>Medium</option>
+          <option value="High" ${task.priority === 'High' ? 'selected' : ''}>High</option>
+          <option value="Urgent" ${task.priority === 'Urgent' ? 'selected' : ''}>Urgent</option>
+        </select>
+      </div>
       <div class="actions">
-        <button id="cancel-task" style="background: var(--color-border); color: var(--color-ink);">Cancel</button>
-        <button id="save-task">Save Task</button>
+        <button id="cancel-task" class="btn-secondary">Cancel</button>
+        <button id="save-task" class="btn-primary">${task.id ? 'Save Changes' : 'Create Task'}</button>
       </div>
     </div>
   `;
+
+  const close = () => {
+    overlay.remove();
+    document.body.style.overflow = '';
+  };
+
+  document.body.style.overflow = 'hidden';
+
   overlay.querySelector('#save-task').addEventListener('click', () => {
     const title = overlay.querySelector('#task-title').value;
-    if (title.trim()) { onSave({ text: title }); overlay.remove(); }
+    const description = overlay.querySelector('#task-desc').value;
+    const dueDate = overlay.querySelector('#task-date').value;
+    const priority = overlay.querySelector('#task-priority').value;
+    if (title.trim()) {
+      onSave({ ...task, text: title, description, priority, dueDate }, task.id);
+      close();
+    }
   });
-  overlay.querySelector('#cancel-task').addEventListener('click', () => overlay.remove());
+
+  overlay.querySelector('#cancel-task').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+
+  const handleKeydown = (e) => {
+    if (e.key === 'Escape') {
+      close();
+      document.removeEventListener('keydown', handleKeydown);
+    }
+  };
+  document.addEventListener('keydown', handleKeydown);
+
   return overlay;
 };
 
@@ -51,14 +93,15 @@ export const renderStats = (stats) => {
   const div = document.createElement('div');
   div.className = 'stats';
   div.innerHTML = `
-    <div class="stat-card"><h3>Total Tasks</h3><p>${stats.total}</p></div>
+    <div class="stat-card"><h3>Total</h3><p>${stats.total}</p></div>
     <div class="stat-card"><h3>Pending</h3><p>${stats.pending}</p></div>
     <div class="stat-card"><h3>Completed</h3><p>${stats.completed}</p></div>
+    <div class="stat-card overdue"><h3>Overdue</h3><p>${stats.overdue}</p></div>
   `;
   return div;
 };
 
-export const renderTaskList = (tasks, onToggle, onDelete) => {
+export const renderTaskList = (tasks, onToggle, onDelete, onEdit) => {
   const ul = document.createElement('ul');
   ul.className = 'task-list';
   if (tasks.length === 0) {
@@ -67,14 +110,21 @@ export const renderTaskList = (tasks, onToggle, onDelete) => {
   }
   tasks.forEach(t => {
     const li = document.createElement('li');
-    li.className = `task-card ${t.done ? 'done' : ''}`;
+    li.className = `task-card ${t.done ? 'done' : ''} ${t.priority === 'Urgent' ? 'urgent' : ''}`;
     li.innerHTML = `
       <input type="checkbox" ${t.done ? 'checked' : ''}>
-      <span>${t.text}</span>
-      <button>Delete</button>
+      <div class="task-info">
+        <span>${t.text}</span>
+        <small>${t.dueDate || 'No date'}</small>
+      </div>
+      <button class="btn-secondary edit-btn">Edit</button>
+      <button class="btn-danger">Delete</button>
     `;
     li.querySelector('input').addEventListener('change', () => onToggle(t.id));
-    li.querySelector('button').addEventListener('click', () => onDelete(t.id));
+    li.querySelector('.edit-btn').addEventListener('click', () => onEdit(t));
+    li.querySelector('.btn-danger').addEventListener('click', () => {
+      if(confirm('Delete this task?')) onDelete(t.id);
+    });
     ul.appendChild(li);
   });
   return ul;

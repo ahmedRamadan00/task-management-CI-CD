@@ -23,9 +23,13 @@ export const toggleTask = (tasks, id) =>
   tasks.map(t => (t.id === id ? { ...t, done: !t.done } : t));
 
 export const filterTasks = (tasks, filters) => {
+  const now = new Date().toISOString().split('T')[0];
   let filtered = [...tasks];
   if (filters.status === 'Pending') filtered = filtered.filter(t => !t.done);
   if (filters.status === 'Completed') filtered = filtered.filter(t => t.done);
+  if (filters.status === 'Overdue') filtered = filtered.filter(t => !t.done && t.dueDate && t.dueDate < now);
+  if (filters.status === 'Upcoming') filtered = filtered.filter(t => !t.done && t.dueDate && t.dueDate >= now);
+
   if (filters.category) filtered = filtered.filter(t => t.category === filters.category);
   if (filters.priority) filtered = filtered.filter(t => t.priority === filters.priority);
   if (filters.search) {
@@ -36,9 +40,11 @@ export const filterTasks = (tasks, filters) => {
 };
 
 export const calculateStats = (tasks) => {
+  const now = new Date().toISOString().split('T')[0];
   return {
     total: tasks.length,
     completed: tasks.filter(t => t.done).length,
-    pending: tasks.filter(t => !t.done).length
+    pending: tasks.filter(t => !t.done).length,
+    overdue: tasks.filter(t => !t.done && t.dueDate && t.dueDate < now).length
   };
 };

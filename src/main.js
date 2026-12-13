@@ -1,5 +1,5 @@
 import { loadTasks, saveTasks } from './modules/state.js';
-import { addTask, toggleTask, deleteTask, filterTasks, calculateStats } from './modules/logic.js';
+import { addTask, toggleTask, deleteTask, editTask, filterTasks, calculateStats } from './modules/logic.js';
 import { renderSidebar, renderHeader, renderStats, renderTaskList, renderModal } from './components/ui.js';
 import './styles.css';
 
@@ -7,15 +7,20 @@ const root = document.getElementById('app');
 let tasks = loadTasks();
 let currentFilter = 'Overview';
 
-const handleAdd = (taskData) => {
-  const { tasks: updated, error } = addTask(tasks, taskData);
-  if (error) {
-    alert(error);
+const handleAddOrEdit = (taskData, id) => {
+  let updated;
+  if (id) {
+    tasks = editTask(tasks, id, taskData);
   } else {
-    tasks = updated;
-    saveTasks(tasks);
-    render();
+    const { tasks: t, error } = addTask(tasks, taskData);
+    if (error) {
+      alert(error);
+      return;
+    }
+    tasks = t;
   }
+  saveTasks(tasks);
+  render();
 };
 
 const handleToggle = (id) => {
@@ -25,11 +30,9 @@ const handleToggle = (id) => {
 };
 
 const handleDelete = (id) => {
-  if (confirm('Delete this task?')) {
-    tasks = deleteTask(tasks, id);
-    saveTasks(tasks);
-    render();
-  }
+  tasks = deleteTask(tasks, id);
+  saveTasks(tasks);
+  render();
 };
 
 const handleFilter = (filter) => {
@@ -46,14 +49,19 @@ const render = () => {
   const main = document.createElement('main');
   main.className = 'main-content';
 
-  const header = renderHeader(() => document.body.appendChild(renderModal(handleAdd)));
+  const header = renderHeader(() => document.body.appendChild(renderModal(handleAddOrEdit)));
   const stats = renderStats(calculateStats(tasks));
 
   const filtered = filterTasks(tasks, {
-    status: currentFilter === 'My Tasks' ? 'Pending' : (currentFilter === 'Completed' ? 'Completed' : 'All')
+    status: currentFilter === 'My Tasks' ? 'Pending' :
+            currentFilter === 'Completed' ? 'Completed' :
+            currentFilter === 'Overdue' ? 'Overdue' :
+            currentFilter === 'Upcoming' ? 'Upcoming' : 'All'
   });
 
-  const list = renderTaskList(filtered, handleToggle, handleDelete);
+  const list = renderTaskList(filtered, handleToggle, handleDelete, (task) => {
+    document.body.appendChild(renderModal(handleAddOrEdit, task));
+  });
 
   main.appendChild(header);
   main.appendChild(stats);
@@ -63,5 +71,12 @@ const render = () => {
   dashboard.appendChild(main);
   root.appendChild(dashboard);
 };
+
+// Keyboard Shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'n' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+    document.body.appendChild(renderModal(handleAddOrEdit));
+  }
+});
 
 render();
