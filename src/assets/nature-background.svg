@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1200" fill="none">
+  <title>Layered mountains and forest at dusk</title>
+  <defs>
+    <linearGradient id="sky" x1="960" y1="0" x2="960" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b9d8db"/>
+      <stop offset=".58" stop-color="#e8e4cf"/>
+      <stop offset="1" stop-color="#91a994"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="960" y1="360" x2="960" y2="1050" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#758e82"/>
+      <stop offset="1" stop-color="#354f49"/>
+    </linearGradient>
+    <linearGradient id="forest" x1="960" y1="690" x2="960" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#58776b"/>
+      <stop offset="1" stop-color="#263f3a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0" cy="0" r="1" gradientTransform="matrix(0 195 -195 0 1450 250)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff5cf" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fff5cf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1920v1200H0z"/>
+  <circle cx="1450" cy="250" r="195" fill="url(#sun)"/>
+  <path fill="#fffdf3" fill-opacity=".52" d="M0 566 251 384l190 132 268-253 302 303 188-179 253 241 212-166 256 196v542H0V566Z"/>
+  <path fill="#91a99c" fill-opacity=".8" d="m0 674 244-186 170 128 270-319 298 360 202-210 251 270 226-199 259 206v476H0V674Z"/>
+  <path fill="#607d73" fill-opacity=".94" d="m0 787 251-186 207 174 258-250 224 279 230-184 268 254 204-187 278 213v300H0V787Z"/>
+  <path fill="url(#ridge)" d="m0 890 211-139 214 159 275-229 235 216 185-153 277 248 248-190 275 199v199H0V890Z"/>
+  <path fill="url(#forest)" d="M0 1000c190-75 319-45 477-9 183 41 290-38 466-40 188-2 313 68 470 28 186-47 348-7 507 48v173H0v-200Z"/>
+  <g fill="#203d37" fill-opacity=".9">
+    <path d="m145 1200 80-260 80 260h-48v-126h-64v126h-48Zm274 0 99-331 99 331h-61v-158h-76v158h-61Zm369 0 82-274 82 274h-50v-130h-64v130h-50Zm358 0 100-334 100 334h-62v-160h-76v160h-62Zm383 0 82-276 82 276h-50v-131h-64v131h-50Z"/>
+  </g>
+  <path fill="#d7d8b8" fill-opacity=".25" d="M0 1080c243-42 425 72 668 16 243-55 411-70 631 7 211 74 408 15 621-29v126H0v-120Z"/>
+</svg>

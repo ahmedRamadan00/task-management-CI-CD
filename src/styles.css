@@ -4,7 +4,7 @@
   --color-accent: #eab308;
   --color-accent-hover: #ca8a04;
   --color-accent-soft: #fef9c3;
-  --color-card: #ffffff;
+  --color-card: rgb(255 255 255 / 0.88);
   --color-border: #e2e8f0;
   --color-muted: #64748b;
   --color-muted-foreground: #475569;
@@ -33,7 +33,7 @@
   --color-accent: #fbbf24;
   --color-accent-hover: #f59e0b;
   --color-accent-soft: #451a03;
-  --color-card: #1e293b;
+  --color-card: rgb(15 23 42 / 0.88);
   --color-border: #334155;
   --color-muted: #94a3b8;
   --color-muted-foreground: #cbd5e1;
@@ -57,10 +57,29 @@
 body {
   font-family: var(--font-family);
   background-color: var(--color-paper);
+  background-image:
+    linear-gradient(115deg, rgb(248 250 247 / 0.42), rgb(248 250 247 / 0.28)),
+    url('./assets/nature-background.svg');
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
   color: var(--color-ink);
   margin: 0;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+[data-theme='dark'] body {
+  background-image:
+    linear-gradient(115deg, rgb(8 15 20 / 0.78), rgb(8 15 20 / 0.58)),
+    url('./assets/nature-background.svg');
+}
+
+.sidebar,
+.stat-card,
+.task-card,
+.modal {
+  backdrop-filter: blur(14px);
 }
 
 .dashboard {

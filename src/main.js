@@ -1,7 +1,6 @@
 import { loadTasks, saveTasks, loadTheme, saveTheme } from './modules/state.js';
 import { addTask, toggleTask, deleteTask, editTask, filterTasks, calculateStats } from './modules/logic.js';
 import { renderSidebar, renderHeader, renderStats, renderTaskList, renderModal } from './components/ui.js';
-import './styles.css';
 
 const root = document.getElementById('app');
 let tasks = loadTasks();
