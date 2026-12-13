@@ -22,6 +22,7 @@ export const renderSidebar = (activeFilter, onFilter, currentTheme, onToggleThem
     a.href = '#';
     a.textContent = f;
     a.className = activeFilter === f ? 'active' : '';
+    if (activeFilter === f) a.setAttribute('aria-current', 'page');
     a.addEventListener('click', (e) => { e.preventDefault(); onFilter(f); });
     nav.appendChild(a);
   });
@@ -31,13 +32,25 @@ export const renderSidebar = (activeFilter, onFilter, currentTheme, onToggleThem
   return aside;
 };
 
-export const renderHeader = (onAdd) => {
+export const renderHeader = (activeFilter, onAdd) => {
   const header = document.createElement('header');
   header.className = 'header';
-  header.innerHTML = `<h1>Dashboard</h1>`;
+  header.innerHTML = `
+    <div class="header-copy">
+      <p class="header-date"></p>
+      <h1></h1>
+    </div>
+  `;
+  header.querySelector('.header-date').textContent = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  }).format(new Date());
+  header.querySelector('h1').textContent = activeFilter;
   const btn = document.createElement('button');
-  btn.textContent = 'Add Task (N)';
+  btn.innerHTML = 'Add task <kbd>N</kbd>';
   btn.className = 'btn-primary';
+  btn.setAttribute('aria-label', 'Add task (keyboard shortcut N)');
   btn.addEventListener('click', onAdd);
   header.appendChild(btn);
   return header;
@@ -123,11 +136,19 @@ export const renderStats = (stats) => {
   return div;
 };
 
-export const renderTaskList = (tasks, onToggle, onDelete, onEdit) => {
+export const renderTaskList = (tasks, onToggle, onDelete, onEdit, onAdd) => {
   const ul = document.createElement('ul');
   ul.className = 'task-list';
   if (tasks.length === 0) {
-    ul.innerHTML = `<li class="card">No tasks found.</li>`;
+    ul.innerHTML = `
+      <li class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">+</div>
+        <h2>Nothing here yet</h2>
+        <p>No tasks match this view right now. Try another view or add a task.</p>
+        <button class="btn-primary" type="button">Add task</button>
+      </li>
+    `;
+    ul.querySelector('button').addEventListener('click', onAdd);
     return ul;
   }
   tasks.forEach(t => {
@@ -138,12 +159,14 @@ export const renderTaskList = (tasks, onToggle, onDelete, onEdit) => {
       <div class="task-info">
         <span class="task-text">${t.text}</span>
         <div class="task-meta">
-          <small>${t.dueDate || 'No date'}</small>
+          <span class="task-due">${t.dueDate || 'No date'}</span>
           <span class="badge badge-${(t.priority || 'medium').toLowerCase()}">${t.priority || 'Medium'}</span>
         </div>
       </div>
-      <button class="btn-secondary edit-btn">Edit</button>
-      <button class="btn-danger">Delete</button>
+      <div class="task-actions">
+        <button class="btn-secondary edit-btn" type="button">Edit</button>
+        <button class="btn-danger" type="button">Delete</button>
+      </div>
     `;
     li.querySelector('input').addEventListener('change', () => onToggle(t.id));
     li.querySelector('.edit-btn').addEventListener('click', () => onEdit(t));

@@ -59,7 +59,9 @@ const render = () => {
   const main = document.createElement('main');
   main.className = 'main-content';
 
-  const header = renderHeader(() => document.body.appendChild(renderModal(handleAddOrEdit)));
+  const openTaskModal = (task) => document.body.appendChild(renderModal(handleAddOrEdit, task));
+  const openNewTaskModal = () => openTaskModal();
+  const header = renderHeader(currentFilter, openNewTaskModal);
   const stats = renderStats(calculateStats(tasks));
 
   const filtered = filterTasks(tasks, {
@@ -69,9 +71,7 @@ const render = () => {
             currentFilter === 'Upcoming' ? 'Upcoming' : 'All'
   });
 
-  const list = renderTaskList(filtered, handleToggle, handleDelete, (task) => {
-    document.body.appendChild(renderModal(handleAddOrEdit, task));
-  });
+  const list = renderTaskList(filtered, handleToggle, handleDelete, openTaskModal, openNewTaskModal);
 
   main.appendChild(header);
   main.appendChild(stats);
