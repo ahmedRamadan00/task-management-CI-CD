@@ -26,3 +26,14 @@ The pipeline uses three separate GitHub Actions jobs:
 
 ## Verify Deployment
 Push to `main`. After successful workflow completion, the Deploy job log will display the live URL.
+
+## Hostinger Deployment (Temporary Domain)
+To deploy this project to Hostinger using the repository ZIP archive:
+1. **Upload ZIP**: Upload the repository ZIP archive in Hostinger's Node.js / Web App deployer.
+2. **Build Settings**:
+   - **Framework preset**: `Vite`
+   - **Runtime**: `Node.js` (`22.x`)
+   - **Package manager**: `npm`
+   - **Build command**: `npm run build`
+   - **Output directory**: `dist`
+3. **Environment variables**: None required.
