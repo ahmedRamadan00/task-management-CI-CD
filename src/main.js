@@ -7,7 +7,7 @@ let tasks = loadTasks();
 let currentFilter = 'Overview';
 let currentTheme = loadTheme();
 let currentView = 'list';
-let weekOffset = 2;
+let weekOffset = 0;
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme);
