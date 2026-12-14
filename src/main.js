@@ -7,7 +7,7 @@ let tasks = loadTasks();
 let currentFilter = 'Overview';
 let currentTheme = loadTheme();
 let currentView = 'list';
-let weekOffset = 0;
+let weekOffset = 2;
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme);
@@ -78,9 +78,9 @@ const render = () => {
 
   const filtered = filterTasks(tasks, {
     status: currentFilter === 'My Tasks' ? 'Pending' :
-            currentFilter === 'Completed' ? 'Completed' :
-            currentFilter === 'Overdue' ? 'Overdue' :
-            currentFilter === 'Upcoming' ? 'Upcoming' : 'All'
+      currentFilter === 'Completed' ? 'Completed' :
+        currentFilter === 'Overdue' ? 'Overdue' :
+          currentFilter === 'Upcoming' ? 'Upcoming' : 'All'
   });
 
   main.appendChild(header);
