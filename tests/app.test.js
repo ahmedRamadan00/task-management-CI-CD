@@ -79,8 +79,8 @@ describe('Functional Dashboard Tests', () => {
     expect(loaded[0].text).toBe('Task 1');
   });
 
-  it('defaults to dark mode when no theme preference is saved', () => {
-    expect(loadTheme()).toBe('dark');
+  it('defaults to light mode when no theme preference is saved', () => {
+    expect(loadTheme()).toBe('light');
   });
 
   it('links to the project repository from the sidebar', () => {

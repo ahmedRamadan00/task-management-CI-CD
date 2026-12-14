@@ -370,20 +370,9 @@ body {
   box-shadow: 0 12px 28px -6px rgb(15 23 42 / 0.1);
 }
 
-/* Black Bento Card (like "Number of tasks" in reference) */
 .stat-card-total {
-  background: var(--color-black-card);
-  border-color: var(--color-black-card-border);
-  --stat-color: #22b8f0;
-  --stat-background: rgb(34 184 240 / 0.16);
-}
-
-.stat-card-total h3 {
-  color: #9ca3af;
-}
-
-.stat-card-total p {
-  color: #ffffff;
+  --stat-color: #0ea5e9;
+  --stat-background: var(--p-medium-bg);
 }
 
 .stat-card-pending {
@@ -417,10 +406,6 @@ body {
   font-weight: 700;
 }
 
-.stat-card-total h3 {
-  color: #d1d5db;
-}
-
 .stat-icon {
   display: grid;
   place-items: center;
@@ -449,10 +434,6 @@ body {
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--color-ink);
-}
-
-.stat-card-total p {
-  color: #ffffff;
 }
 
 /* Striped Bento Progress Bar */
